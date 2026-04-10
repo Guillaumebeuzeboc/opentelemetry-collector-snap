@@ -1,0 +1,15 @@
+#!/bin/bash -xeu
+
+export CONFIGURATION_FILE_DATA
+CONFIGURATION_FILE_DATA="$(snapctl get --view :get-configuration-file configuration-file)"
+
+"${SNAP}/bin/otelcol" validate --config="env:CONFIGURATION_FILE_DATA"
+
+SERVICE_NAME="${SNAP_NAME}.opentelemetry-collector"
+SERVICE_STARTUP_STATE="$(snapctl services "${SERVICE_NAME}" | awk 'NR==2 { print $2 }')"
+
+if [ "${SERVICE_STARTUP_STATE}" = "disabled" ]; then
+  snapctl start --enable "${SERVICE_NAME}"
+else
+  snapctl restart "${SERVICE_NAME}"
+fi

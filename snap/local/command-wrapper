@@ -7,7 +7,10 @@ log() {
 launch_strict() {
   DEFAULT_CONFIG_FILE="$SNAP/etc/config.yaml"
   CONFIG_FOLDER="/etc/otelcol/config.d"
-   
+
+  export CONFDB_CONFIGURATION_FILE_DATA
+  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :get-configuration-file configuration-file)"
+
   # we parse/enable the feature gates regardless of which config we're loading
   FEATURE_GATES_VALUE="$(snapctl get feature-gates)"
   if [ -z "$FEATURE_GATES_VALUE" ]
@@ -18,7 +21,12 @@ launch_strict() {
     log "enabling feature gates: $FEATURE_GATES_VALUE"
     FEATURE_GATES_ARG="--feature-gates=${FEATURE_GATES_VALUE}"
   fi
-  
+
+  if [ -n "${CONFDB_CONFIGURATION_FILE_DATA}" ]; then
+    log "Launching with config from CONFDB_CONFIGURATION_FILE_DATA"
+    exec "${SNAP}/bin/otelcol" "--config=env:CONFDB_CONFIGURATION_FILE_DATA" "$FEATURE_GATES_ARG"
+  fi
+
   # If the snap can access $CONFIG_FOLDER and there is at least one file inside
   if snapctl is-connected etc-otelcol-config; then
     CONFIG_FILES="$(find $CONFIG_FOLDER -type f -size +0c -print)"
@@ -28,7 +36,7 @@ launch_strict() {
         for file in $CONFIG_FILES; do
             CONFIG_ARG="${CONFIG_ARG} --config ${file}"
         done
-        
+
          # shellcheck disable=SC2086 # we need to unpack $CONFIG_ARG because it contains spaces 
         exec "$SNAP/bin/otelcol" $CONFIG_ARG "$FEATURE_GATES_ARG"
     fi
