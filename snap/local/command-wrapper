@@ -9,7 +9,7 @@ launch_strict() {
   CONFIG_FOLDER="/etc/otelcol/config.d"
 
   export CONFDB_CONFIGURATION_FILE_DATA
-  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :get-configuration-file configuration-file)"
+  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :set-configuration-file configuration-file)"
 
   # we parse/enable the feature gates regardless of which config we're loading
   FEATURE_GATES_VALUE="$(snapctl get feature-gates)"

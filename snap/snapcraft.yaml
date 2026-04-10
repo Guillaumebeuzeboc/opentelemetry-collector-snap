@@ -13,11 +13,11 @@ platforms:
   s390x:
 confinement: strict
 plugs:
-  get-configuration-file:
-    interface: confdb
-    account: canonical-robotics
-    view: rob-cos-opentelemetry-collector/get-configuration-file
-    role: custodian
+  #get-configuration-file:
+  #  interface: confdb
+  #  account: canonical-robotics
+  #  view: rob-cos-opentelemetry-collector/get-configuration-file
+  #  role: custodian
   set-configuration-file:
     interface: confdb
     account: canonical-robotics
@@ -58,7 +58,7 @@ apps:
       - log-observe
       - etc-otelcol-config
       - proc-sys-kernel-random
-      - get-configuration-file
+      - set-configuration-file
       # We use home plug since it has the dac_read_search capability enabled.
       # without this, we may face this issue while reading logs in /var/log
       # https://bugs.launchpad.net/snapd/+bug/2098780

@@ -1,7 +1,7 @@
 #!/bin/bash -xeu
 
 export CONFIGURATION_FILE_DATA
-CONFIGURATION_FILE_DATA="$(snapctl get --view :get-configuration-file configuration-file)"
+CONFIGURATION_FILE_DATA="$(snapctl get --view :set-configuration-file configuration-file)"
 
 "${SNAP}/bin/otelcol" validate --config="env:CONFIGURATION_FILE_DATA"
 
