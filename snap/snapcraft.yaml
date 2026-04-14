@@ -18,10 +18,10 @@ plugs:
   #  account: canonical-robotics
   #  view: rob-cos-opentelemetry-collector/get-configuration-file
   #  role: custodian
-  set-configuration-file:
+  confdb-configuration:
     interface: confdb
     account: canonical-robotics
-    view: rob-cos-opentelemetry-collector/set-configuration-file
+    view: rob-cos-opentelemetry-collector/set-configuration
     role: custodian
   etc-otelcol-config:
     interface: system-files
@@ -58,7 +58,7 @@ apps:
       - log-observe
       - etc-otelcol-config
       - proc-sys-kernel-random
-      - set-configuration-file
+      - confdb-configuration
       # We use home plug since it has the dac_read_search capability enabled.
       # without this, we may face this issue while reading logs in /var/log
       # https://bugs.launchpad.net/snapd/+bug/2098780

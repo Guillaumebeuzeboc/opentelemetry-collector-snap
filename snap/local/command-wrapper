@@ -9,7 +9,21 @@ launch_strict() {
   CONFIG_FOLDER="/etc/otelcol/config.d"
 
   export CONFDB_CONFIGURATION_FILE_DATA
-  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :set-configuration-file configuration-file)"
+  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :set-configuration configuration-file)"
+
+  if [ -n "${CONFDB_CONFIGURATION_FILE_DATA}" ]; then
+    log "Launching with config from CONFDB_CONFIGURATION_FILE_DATA"
+    CONFDB_FEATURE_GATES="$(snapctl get --view :set-configuration feature-gates)"
+    if [ -z "${CONFDB_FEATURE_GATES}" ]
+    then
+      log "no feature gates configured with confdb"
+      FEATURE_GATES_ARG=""
+    else
+      log "enabling feature gates: $FEATURE_GATES_VALUE"
+      FEATURE_GATES_ARG="--feature-gates=${CONFDB_FEATURE_GATES}"
+    fi
+    exec "${SNAP}/bin/otelcol" "--config=env:CONFDB_CONFIGURATION_FILE_DATA" "${FEATURE_GATES_ARG}"
+  fi
 
   # we parse/enable the feature gates regardless of which config we're loading
   FEATURE_GATES_VALUE="$(snapctl get feature-gates)"
@@ -20,11 +34,6 @@ launch_strict() {
   else
     log "enabling feature gates: $FEATURE_GATES_VALUE"
     FEATURE_GATES_ARG="--feature-gates=${FEATURE_GATES_VALUE}"
-  fi
-
-  if [ -n "${CONFDB_CONFIGURATION_FILE_DATA}" ]; then
-    log "Launching with config from CONFDB_CONFIGURATION_FILE_DATA"
-    exec "${SNAP}/bin/otelcol" "--config=env:CONFDB_CONFIGURATION_FILE_DATA" "$FEATURE_GATES_ARG"
   fi
 
   # If the snap can access $CONFIG_FOLDER and there is at least one file inside
