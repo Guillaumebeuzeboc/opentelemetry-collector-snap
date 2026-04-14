@@ -1,8 +1,8 @@
 #!/bin/bash -xeu
 
 export CONFIGURATION_FILE_DATA
-CONFIGURATION_FILE_DATA="$(snapctl get --view :set-configuration configuration-file)"
-FEATURE_GATES="$(snapctl get --view :set-configuration feature-gates)"
+CONFIGURATION_FILE_DATA="$(snapctl get --view :confdb-configuration configuration-file)"
+FEATURE_GATES="$(snapctl get --view :confdb-configuration feature-gates)"
 
 "${SNAP}/bin/otelcol" validate --config="env:CONFIGURATION_FILE_DATA"
 "${SNAP}/bin/otelcol" validate --feature-gates="${FEATURE_GATES}" 2>&1 | grep --ignore-case --quiet "no such feature gate"

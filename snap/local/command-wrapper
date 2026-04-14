@@ -9,11 +9,11 @@ launch_strict() {
   CONFIG_FOLDER="/etc/otelcol/config.d"
 
   export CONFDB_CONFIGURATION_FILE_DATA
-  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :set-configuration configuration-file)"
+  CONFDB_CONFIGURATION_FILE_DATA="$(snapctl get --view :confdb-configuration configuration-file)"
 
   if [ -n "${CONFDB_CONFIGURATION_FILE_DATA}" ]; then
     log "Launching with config from CONFDB_CONFIGURATION_FILE_DATA"
-    CONFDB_FEATURE_GATES="$(snapctl get --view :set-configuration feature-gates)"
+    CONFDB_FEATURE_GATES="$(snapctl get --view :confdb-configuration feature-gates)"
     if [ -z "${CONFDB_FEATURE_GATES}" ]
     then
       log "no feature gates configured with confdb"
