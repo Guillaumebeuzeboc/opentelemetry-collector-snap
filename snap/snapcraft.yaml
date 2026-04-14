@@ -41,6 +41,26 @@ plugs:
       - /proc/spl/kstat/zfs
       - /sys/fs/btrfs
       - /proc/sys/kernel/threads-max
+  cgroup-observe:
+    interface: system-files
+    read:
+      - /sys/fs/cgroup/system.slice
+hooks:
+  observe-view-confdb-configuration:
+    plugs:
+      - confdb-configuration
+      - network-bind
+      - time-control
+      - hardware-observe
+      - mount-observe
+      - network-observe
+      - system-observe
+      - proc-sys-kernel-random
+      - cgroup-observe
+      # We use home plug since it has the dac_read_search capability enabled.
+      # without this, we may face this issue while reading logs in /var/log
+      # https://bugs.launchpad.net/snapd/+bug/2098780
+      - home
 apps:
   opentelemetry-collector:
     daemon: simple
@@ -58,6 +78,7 @@ apps:
       - log-observe
       - etc-otelcol-config
       - proc-sys-kernel-random
+      - cgroup-observe
       - confdb-configuration
       # We use home plug since it has the dac_read_search capability enabled.
       # without this, we may face this issue while reading logs in /var/log
